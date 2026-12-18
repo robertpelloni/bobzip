@@ -41,3 +41,25 @@ family, under the same pattern as blib and btk.
 6. **Stabilization gate.** Combining work in this repo follows the gate
    Robert set Dec 18: library/tooling (btk/blib) and language (blang)
    stabilize first.
+
+---
+
+## Build instructions — added Dec 18, 2026 (documentation only; no build run)
+## Toolchain
+CMake + Ninja for zstd, LZ4 (via its CMake contrib), and libarchive; zlib builds with CMake or its configure script; miniz is a single-file amalgamation with no build.
+
+## Build order (against the pinned references)
+1. `libs/zlib` (libarchive links it). 2. `libs/lz4` and `libs/zstd`. 3. `libs/miniz` — verify by compiling its examples. 4. `libs/libarchive` last, configured against the built zlib/lz4/zstd.
+
+## Entry points
+Per library in-tree defaults; libarchive: `cmake -S . -B build -G Ninja -DENABLE_TEST=ON`.
+
+## Verification a builder runs first
+1. Pin audit against .gitmodules and registry §8. 2. Each library's own test suite green (libarchive's is extensive — run it fully). 3. Round-trip corpus: a fixed set of files compressed and decompressed through every codec, byte-identical output required.
+
+**Standing constraints on any future build:** the pinned references are
+read-only inputs — never edit inside a submodule; all combined code lands in
+this repo's own tree. Licences are load-bearing: record provenance per
+component before absorbing anything. Any failure stops and is reported;
+nothing is claimed built on the strength of a command merely having run —
+verification output is the evidence.
